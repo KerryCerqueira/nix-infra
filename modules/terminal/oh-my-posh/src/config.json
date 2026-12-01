@@ -9,7 +9,7 @@
     "red": "#F38BA8",
     "teal": "#94E2D5",
     "rosewater": "#F5E0DC",
-    "wight": "#FFFFFF",
+    "white": "#FFFFFF",
     "text": "#CDD6F4",
     "yellow": "#F9E2AF",
     "overlay": "#6C7086",
@@ -17,16 +17,81 @@
     "base": "#1E1E2E",
     "crust": "#11111B"
   },
+  "streaming": 100,
+  "tooltips_action": "replace",
+  "tooltips": [
+    {
+      "type": "python",
+      "tips": ["python", "python3", "pip", "uv"],
+      "hide_if_segment": true,
+      "style": "diamond",
+      "leading_diamond": "\ue0b6",
+      "trailing_diamond": "\ue0b4",
+      "background": "p:teal",
+      "foreground": "p:surface",
+      "template": " \ue235 {{ .Full }}{{ if .Venv }} ({{ .Venv }}){{ end }} ",
+      "options": { "display_mode": "always", "home_enabled": true }
+    },
+    {
+      "type": "git",
+      "alias": "GitTip",
+      "tips": ["git"],
+      "style": "plain",
+      "foreground": "p:yellow",
+      "template": "  {{ .Commit.Subject | truncE 40 }}{{ if .LatestTag }}  {{ .LatestTag }}{{ end }} "
+    },
+    {
+      "type": "text",
+      "alias": "NixosGeneration",
+      "tips": ["nixos-rebuild", "nh"],
+      "style": "plain",
+      "foreground": "p:blue",
+      "template": "{{ $v := cmd \"sh\" \"-c\" \"cut -d' ' -f1 /run/current-system/nixos-version 2>/dev/null; true\" }}{{ $r := cmd \"sh\" \"-c\" \"for f in initrd kernel kernel-modules; do [ x$(readlink /run/booted-system/$f) != x$(readlink /run/current-system/$f) ] && echo r && break; done; true\" }}{{ if $v }}  {{ $v }}{{ if $r }} <p:red> reboot pending</>{{ end }} {{ end }}"
+    },
+    {
+      "type": "sysinfo",
+      "tips": [
+        "nixos-rebuild",
+        "nh",
+        "nix",
+        "nix-build",
+        "nix-fast-build",
+        "home-manager"
+      ],
+      "style": "plain",
+      "foreground": "p:teal",
+      "template": "  {{ round .PhysicalPercentUsed 0 }}%  {{ round .Load1 1 }} "
+    },
+    {
+      "type": "battery",
+      "tips": [
+        "nixos-rebuild",
+        "nh",
+        "nix",
+        "nix-build",
+        "nix-fast-build",
+        "home-manager"
+      ],
+      "style": "plain",
+      "foreground": "p:peach",
+      "template": "{{ if not .Error }}{{ if eq \"Discharging\" .State.String }}  {{ round .Percentage 0 }}% {{ end }}{{ end }}"
+    }
+  ],
+  "cursor_style": "{{ if eq .Env.POSH_VI_MODE \"viins\" }}steady_bar{{ else if eq .Env.POSH_VI_MODE \"replace\" }}steady_underline{{ else }}steady_block{{ end }}",
+  "pwd": "osc7",
   "transient_prompt": {
     "background": "transparent",
     "foreground": "p:peach",
-    "template": "𝝀: "
+    "template": "𝝀: ",
+    "pre_render": false,
+    "right_template": "{{ if .Executed }}{{ if .Segments.ExitStatus.Error }}<p:red>{{ .Segments.ExitStatus.String }}</>{{ else }}<p:teal>{{ .Segments.ExitStatus.String }}</>{{ end }} <p:rosewater>{{ .Segments.Executiontime.FormattedMs }}</> {{ end }}<p:overlay>{{ now | date \"15:04:05\" }}</>"
   },
   "secondary_prompt": {
     "background": "transparent",
     "foreground": "p:text",
     "template": "-> "
   },
+  "console_title_template": "{{ .UserName }}@{{ .HostName }} {{ .Folder }}",
   "blocks": [
     {
       "alignment": "left",
@@ -41,18 +106,22 @@
         },
         {
           "background": "p:lavender",
+          "background_templates": [
+            "{{ if .Root }}p:red{{ end }}",
+            "{{ if .SSHSession }}p:peach{{ end }}"
+          ],
           "foreground": "p:crust",
           "style": "powerline",
           "powerline_symbol": "",
-          "template": "<p:overlay> {{ if .SSHSession }}  {{ end }} </>{{ .UserName }}</><p:overlay>@</>{{ .HostName }}",
+          "template": "<p:overlay> {{ if .SSHSession }}  {{ end }} </>{{ .UserName }}{{ if .Env.SUDO_USER }}<p:overlay>  {{ .Env.SUDO_USER }}</>{{ end }}<p:overlay>@</>{{ .HostName }}",
           "type": "session"
         },
         {
-          "background": "p:lavender",
+          "background": "p:red",
           "foreground": "p:surface",
           "style": "powerline",
           "powerline_symbol": "",
-          "template": "  {{ .Name }} ",
+          "template": "  {{ .Name }}{{ if gt .SHLVL 1 }}  {{ .SHLVL }}{{ end }}{{ if gt .Jobs 0 }}  {{ .Jobs }}{{ end }} ",
           "type": "shell"
         },
         {
@@ -65,24 +134,61 @@
           "min_width": 90
         },
         {
+          "type": "python",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:surface",
+          "background": "p:teal",
+          "template": "  {{ if .Venv }}{{ .Venv }}{{ else }}{{ .Major }}.{{ .Minor }}{{ end }}",
+          "alias": "PythonCompact",
+          "max_width": 89
+        },
+        {
           "type": "nix-shell",
           "style": "powerline",
           "powerline_symbol": "",
           "foreground": "p:surface",
           "background": "p:blue",
-          "template": " nix-{{ .Type }} ",
+          "template": "{{ if ne .Type \"unknown\" }} nix-{{ .Type }} {{ end }}",
           "min_width": 90
+        },
+        {
+          "type": "nix-shell",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:surface",
+          "background": "p:blue",
+          "template": "{{ if ne .Type \"unknown\" }}  {{ end }}",
+          "alias": "NixShellCompact",
+          "max_width": 89
+        },
+        {
+          "type": "text",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "background": "p:pink",
+          "foreground": "p:surface",
+          "template": "{{ $p := trim .Env.ANY_NIX_SHELL_PKGS }}{{ if $p }} {{ $p | replace \"nixpkgs#\" \"\" | truncE 40 }} {{ end }}",
+          "min_width": 90
+        },
+        {
+          "type": "text",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "background": "p:pink",
+          "foreground": "p:surface",
+          "template": "{{ $p := trim .Env.ANY_NIX_SHELL_PKGS }}{{ if $p }} {{ $p | replace \"nixpkgs#\" \"\" | truncE 15 }} {{ end }}",
+          "alias": "NixPkgsCompact",
+          "max_width": 89
         },
         {
           "background": "p:yellow",
           "foreground": "p:surface",
           "style": "powerline",
-          "properties": {
+          "options": {
             "branch_icon": " ",
             "cherry_pick_icon": " ",
             "commit_icon": " ",
-            "fetch_status": true,
-            "fetch_upstream_icon": true,
             "merge_icon": " ",
             "no_commits_icon": " ",
             "rebase_icon": " ",
@@ -90,9 +196,41 @@
             "tag_icon": " "
           },
           "powerline_symbol": "",
-          "template": "  {{ .HEAD }}{{ if .Staging.Changed }}<#FF6F00>  {{ .Staging.String }}</>{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Working.Changed }}  {{ .Working.String }}{{ end }}{{ if gt .StashCount 0 }}  {{ .StashCount }}{{ end }} ",
+          "template": "  {{ if .IsWorkTree }} {{ end }}{{ .HEAD }}{{ if .Rebase }} {{ .Rebase.Current }}/{{ .Rebase.Total }}{{ end }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Staging.Changed }}<p:peach>  {{ .Staging.String }}</>{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Working.Changed }}  {{ .Working.String }}{{ end }}{{ if gt .StashCount 0 }}  {{ .StashCount }}{{ end }} ",
           "type": "git",
           "min_width": 90
+        },
+        {
+          "background": "p:yellow",
+          "foreground": "p:surface",
+          "style": "powerline",
+          "options": {
+            "branch_icon": " ",
+            "cherry_pick_icon": " ",
+            "commit_icon": " ",
+            "merge_icon": " ",
+            "no_commits_icon": " ",
+            "rebase_icon": " ",
+            "revert_icon": " ",
+            "tag_icon": " "
+          },
+          "powerline_symbol": "",
+          "template": "  {{ if .IsWorkTree }} {{ end }}{{ .HEAD }}{{ if .Rebase }} {{ .Rebase.Current }}/{{ .Rebase.Total }}{{ end }}{{ if or .Working.Changed .Staging.Changed }} {{ end }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }} ",
+          "type": "git",
+          "alias": "GitCompact",
+          "max_width": 89
+        },
+        {
+          "type": "text",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "background": "p:peach",
+          "foreground": "p:surface",
+          "template": "{{ $id := cmd \"sh\" \"-c\" \"e=$(git config user.email); g=$(git config --global user.email); [ x$e != x$g ] && echo $e; true\" }}{{ if $id }}  {{ $id }} {{ end }}",
+          "cache": {
+            "duration": "1m",
+            "strategy": "folder"
+          }
         }
       ],
       "type": "prompt"
@@ -100,54 +238,37 @@
     {
       "type": "prompt",
       "alignment": "right",
-      "filler": "<p:overlay>·</>",
+      "filler": "{{ if .Overflow }} {{ else }}<p:overlay>·</>{{ end }}",
       "overflow": "break",
       "segments": [
-        {
-          "background": "transparent",
-          "foreground": "p:white",
-          "properties": {
-            "folder_icon": "",
-            "folder_separator_template": "<p:blue> » </>",
-            "home_icon": "",
-            "style": "agnoster_short",
-            "max_depth": 6
-          },
-          "style": "plain",
-          "template": "<p:blue>[</> {{.Path}} <p:blue>]</>",
-          "type": "path",
-          "min_width": 130
-        },
-        {
-          "type": "text",
-          "style": "plain",
-          "background": "transparent",
-          "foreground": "p:surface",
-          "template": "<p:overlay>···</>",
-          "min_width": 130
-        },
         {
           "type": "status",
           "style": "diamond",
           "leading_diamond": "◥",
           "trailing_diamond": "◣",
-          "properties": {
-            "always_enabled": true
-          },
           "background": "p:teal",
-          "background_templates": ["{{if gt .Code 0}}p:red{{end}}"],
+          "background_templates": [
+            "{{ if not .Executed }}p:overlay{{ end }}",
+            "{{ if .Error }}p:red{{ end }}"
+          ],
           "foreground": "p:surface",
-          "template": "{{ if eq .Code 0 }}  {{ else }}  {{ reason .Code }} {{ end }}"
+          "template": " {{ if .Executed }}{{ .String }}{{ else }}<d>{{ .String }}</d>{{ end }} ",
+          "options": {
+            "always_enabled": true,
+            "status_template": "{{ if eq .Code 0 }}  {{ else }}  {{ reason .Code }} {{ end }}",
+            "status_separator": " | "
+          },
+          "alias": "ExitStatus"
         },
         {
           "background": "p:rosewater",
           "foreground": "p:surface",
-          "properties": {
+          "options": {
             "style": "austin",
             "threshold": 0
           },
           "style": "diamond",
-          "template": " {{.FormattedMs}} ",
+          "template": "{{ if .Executed }} {{ .FormattedMs }} {{ end }}",
           "trailing_diamond": "◣",
           "type": "executiontime"
         },
@@ -160,12 +281,40 @@
         },
         {
           "background": "p:overlay",
-          "foreground": "p:wight",
+          "foreground": "p:white",
           "trailing_diamond": "",
           "leading_diamond": "",
           "style": "diamond",
-          "template": "<#fff>  </>{{ .CurrentDate | date .Format }} ",
+          "template": "<p:white>  </>{{ .CurrentDate | date .Format }} ",
           "type": "time"
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "background": "transparent",
+          "foreground": "p:rosewater",
+          "template": "├─"
+        },
+        {
+          "type": "path",
+          "style": "plain",
+          "background": "transparent",
+          "foreground": "p:text",
+          "options": {
+            "style": "agnoster_git",
+            "max_width": 80,
+            "folder_separator_template": "<p:blue> » </>",
+            "folder_icon": "",
+            "home_icon": ""
+          },
+          "template": "<p:blue>[</> {{ path .Path .Location }}{{ if not .Writable }} <p:red></>{{ end }}{{ if gt .StackCount 0 }} <p:overlay> {{ .StackCount }}</>{{ end }} <p:blue>]</>"
         }
       ]
     },
@@ -182,13 +331,13 @@
           "template": "╰─"
         },
         {
-          "type": "text",
+          "type": "vimode",
           "style": "diamond",
           "leading_diamond": "",
           "trailing_diamond": "",
           "foreground": "p:base",
           "background": "p:blue",
-          "template": "<b>{{ if eq .Env.FISH__BIND_MODE \"default\" }}NORMAL{{ else if eq .Env.FISH__BIND_MODE \"insert\" }}INSERT{{ else if eq .Env.FISH__BIND_MODE \"replace\" }}REPLACE{{ else if eq .Env.FISH__BIND_MODE \"visual\"}}VISUAL{{ else }}{{ end }}</b>"
+          "template": "<b>{{ if eq .Mode \"normal\" }}NORMAL{{ else if eq .Mode \"insert\" }}INSERT{{ else if eq .Mode \"visual\" }}VISUAL{{ else if eq .Mode \"replace\" }}REPLACE{{ else }}{{ upper .Mode }}{{ end }}</b>"
         },
         {
           "type": "root",
@@ -200,8 +349,8 @@
         {
           "background": "transparent",
           "foreground": "p:yellow",
-          "foreground_templates": ["{{if gt .Code 0}}p:red{{end}}"],
-          "properties": {
+          "foreground_templates": ["{{ if .Error }}p:red{{ end }}"],
+          "options": {
             "always_enabled": true
           },
           "style": "diamond",
@@ -212,5 +361,5 @@
     }
   ],
   "final_space": true,
-  "version": 3
+  "version": 4
 }
