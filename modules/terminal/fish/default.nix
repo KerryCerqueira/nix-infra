@@ -13,13 +13,18 @@
         recursive = true;
       };
     };
+    home.packages = [
+      pkgs.any-nix-shell
+      pkgs.zoxide
+      (pkgs.writeShellApplication {
+        name = "ns";
+        runtimeInputs = with pkgs; [fzf nix-search-tv];
+        text = builtins.readFile "${pkgs.nix-search-tv.src}/nixpkgs.sh";
+      })
+    ];
     programs.fish = {
       enable = true;
       plugins = with pkgs.fishPlugins; [
-        {
-          name = "fish-you-should-use";
-          src = fish-you-should-use.src;
-        }
         {
           name = "forgit";
           src = forgit.src;
@@ -29,8 +34,16 @@
           src = fzf-fish.src;
         }
         {
-          name = "pisces";
-          src = pisces.src;
+          name = "sponge";
+          src = sponge.src;
+        }
+        {
+          name = "puffer";
+          src = puffer.src;
+        }
+        {
+          name = "fifc";
+          src = fifc.src;
         }
       ];
       interactiveShellInit =
