@@ -9,7 +9,7 @@
         config.flake.nixosConfigurations.panza.config.system.build.toplevel
       ];
     };
-    nixosConfigurations.panza-installer = inputs.nixpkgs.lib.nixosSystem {
+    nixosConfigurations.panza-installer = inputs.nixpkgs-stable.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [config.flake.nixosModules.panza-installer];
     };

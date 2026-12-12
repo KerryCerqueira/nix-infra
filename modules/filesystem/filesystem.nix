@@ -1,14 +1,17 @@
 {inputs, ...}: {
   flake.nixosModules = {
-    filesystem.imports = [inputs.disko.nixosModules.disko];
-    mushu = {config, ...}: {
-      imports = [inputs.disko-stable.nixosModules.disko];
-    };
+    filesystem-unstable.imports = [inputs.disko.nixosModules.disko];
+    filesystem-stable.imports = [inputs.disko-stable.nixosModules.disko];
   };
-  deployments.nixosModules.filesystem = [
-    "claudius"
-    "napoleon"
-    "sebastiao"
-    "panza"
-  ];
+  deployments.nixosModules = {
+    filesystem-unstable = [
+      "napoleon"
+      "sebastiao"
+    ];
+    filesystem-stable = [
+      "claudius"
+      "mushu"
+      "panza"
+    ];
+  };
 }

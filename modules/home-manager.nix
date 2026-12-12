@@ -8,7 +8,7 @@
   };
 in {
   flake.nixosModules = {
-    home-manager.imports = [
+    home-manager-unstable.imports = [
       inputs.home-manager.nixosModules.home-manager
       home-manager-settings
     ];
@@ -18,12 +18,14 @@ in {
     ];
   };
   deployments.nixosModules = {
-    home-manager = [
-      "claudius"
+    home-manager-unstable = [
       "napoleon"
-      "panza"
       "sebastiao"
     ];
-    home-manager-stable = ["mushu"];
+    home-manager-stable = [
+      "claudius"
+      "mushu"
+      "panza"
+    ];
   };
 }

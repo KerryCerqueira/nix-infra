@@ -47,7 +47,7 @@ in {
         consoleLogLevel = 0;
       };
     };
-    lanzaboote.imports = [
+    lanzaboote-unstable.imports = [
       lanzaboote-settings
       inputs.lanzaboote.nixosModules.lanzaboote
     ];
@@ -59,15 +59,15 @@ in {
   deployments.nixosModules = {
     boot = [
       "panza"
-      "lanzaboote"
+      "lanzaboote-unstable"
       "lanzaboote-stable"
     ];
-    lanzaboote = [
-      "claudius"
+    lanzaboote-unstable = [
       "napoleon"
       "sebastiao"
     ];
     lanzaboote-stable = [
+      "claudius"
       "mushu"
     ];
   };

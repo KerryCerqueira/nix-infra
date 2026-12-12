@@ -20,7 +20,7 @@
         defaultSopsFormat = "yaml";
       };
     };
-    nixosConfigurations.panza = inputs.nixpkgs.lib.nixosSystem {
+    nixosConfigurations.panza = inputs.nixpkgs-stable.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [config.flake.nixosModules.panza];
     };

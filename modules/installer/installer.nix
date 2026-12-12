@@ -11,7 +11,7 @@
     }: {
       imports = ["${modulesPath}/installer/cd-dvd/installation-cd-graphical-gnome.nix"];
       environment.systemPackages = [
-        inputs.disko.packages.${pkgs.stdenv.hostPlatform.system}.disko
+        inputs.disko-stable.packages.${pkgs.stdenv.hostPlatform.system}.disko
         pkgs.git
         (perSystem.config.packages.neovim.wrap {
           aspects.lang.nix.enable = true;

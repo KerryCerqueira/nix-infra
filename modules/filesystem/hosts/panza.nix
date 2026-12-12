@@ -15,7 +15,7 @@
     };
     disko.devices.disk.panza-nvme = {
       type = "disk";
-      device = "REPLACE ME";
+      device = "/dev/disk/by-id/nvme-eui.e8238fa6bf530001001b448b4e3b91c0";
       content = {
         type = "gpt";
         partitions = {
@@ -31,7 +31,7 @@
             };
           };
           swap = {
-            size = "63032M";
+            size = "31516M";
             content = {
               type = "luks";
               name = "cryptswap";

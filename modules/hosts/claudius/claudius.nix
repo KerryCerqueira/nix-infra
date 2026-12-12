@@ -13,7 +13,7 @@ in {
         defaultSopsFormat = "yaml";
       };
     };
-    nixosConfigurations.claudius = inputs.nixpkgs.lib.nixosSystem {
+    nixosConfigurations.claudius = inputs.nixpkgs-stable.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [config.flake.nixosModules.claudius];
     };

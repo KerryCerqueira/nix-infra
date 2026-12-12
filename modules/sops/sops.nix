@@ -4,7 +4,7 @@
   };
 in {
   flake.nixosModules = {
-    sops.imports = [
+    sops-unstable.imports = [
       sops-common
       inputs.sops-nix.nixosModules.sops
     ];
@@ -17,12 +17,14 @@ in {
     };
   };
   deployments.nixosModules = {
-    sops = [
-      "claudius"
+    sops-unstable = [
       "napoleon"
-      "panza"
       "sebastiao"
     ];
-    sops-stable = ["mushu"];
+    sops-stable = [
+      "claudius"
+      "mushu"
+      "panza"
+    ];
   };
 }
