@@ -1,6 +1,6 @@
 age_keys:
   # System-level secrets on various hosts
-  - &panza age15c0a468t76uw2su43y4c7cmryjn3lt36r0p2fc5vmpmzm322aymq4ntcm6
+  - &panza age1y903r2znss9jpy6m5nfrrfy67xwx6k9tqaaxdk6upscm5f5f6aaszqy664
   - &potato age1dmcrmq23arugj8h8zlr663v6hqfp58apj90ynarahl2w56jlfcdqfnsue4
   - &claudius age1nu84h72e7vzs3htaf8m4jvz8maakc4lu4mnshgn0z25jzl2gma8smhkjgf
   - &mushu age1za5pmd85m97wzj3sj83qrv7zuh6n9en9zw42j7skqacwussvcgvqnma3u7
