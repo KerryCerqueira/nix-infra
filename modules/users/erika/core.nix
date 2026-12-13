@@ -1,10 +1,16 @@
-top@ {...}: {
+top @ {...}: {
   flake = {
     nixosModules = {
-      erika.users.users.erika = {
-        isNormalUser = true;
-        description = "Erika Titley";
-        extraGroups = ["networkmanager" "wheel"];
+      erika = {
+        users.users.erika = {
+          isNormalUser = true;
+          description = "Erika Titley";
+          extraGroups = ["networkmanager" "wheel"];
+        };
+        # temporary zotero workaround
+        nixpkgs.config.permittedInsecurePackages = [
+          "firefox-esr-140-bin-unwrapped-140.17.0esr"
+        ];
       };
       mushu.home-manager.users.erika = top.config.flake.homeModules.erika-mushu;
       panza.home-manager.users.erika = top.config.flake.homeModules.erika-panza;
