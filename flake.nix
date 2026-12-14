@@ -1,7 +1,7 @@
 {
   description = "Kerry Cerqueira's NixOS system configurations.";
   inputs = {
-    claude-desktop.url = "github:patrickjaja/claude-desktop-bin";
+    claude-desktop.url = "github:patrickjaja/claude-desktop-extra";
     disko = {
       url = "github:nix-community/disko/latest";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -1,15 +1,23 @@
 {
-  flake.homeModules = {
-    firefox = {config, ...}: {
+  flake = {
+    nixosModules.firefox.programs.firefox.enable = true;
+    homeModules.firefox = {config, ...}: {
       programs.firefox = {
         enable = true;
         configPath = "${config.xdg.configHome}/mozilla/firefox";
       };
     };
   };
-  deployments.homeModules.firefox = [
-    "kerry"
-    "erika"
-    "julie"
-  ];
+  deployments = {
+    nixosModules.firefox = [
+      "claudius"
+      "panza"
+      "sebastiao"
+    ];
+    homeModules.firefox = [
+      "kerry"
+      "erika"
+      "julie"
+    ];
+  };
 }

@@ -2,19 +2,20 @@
   "nodes": {
     "claude-desktop": {
       "inputs": {
-        "upstream": "upstream"
+        "flake-utils": "flake-utils",
+        "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1785412079,
-        "narHash": "sha256-BxTUNq99pLhXQnpHn12qns3wojka78x5o+o5qkcLLuE=",
+        "lastModified": 1797164991,
+        "narHash": "sha256-xQQ5nCZLUKKH3TXsWzq2PXqqVWF3uBDE6pZbG3ewpws=",
         "owner": "patrickjaja",
-        "repo": "claude-desktop-bin",
-        "rev": "0897cd7b6ed08a1e3774a92e5ad31beed52ceb21",
+        "repo": "claude-desktop-extra",
+        "rev": "f67211e3bbce47d46afda85216be92bc16aaeabc",
         "type": "github"
       },
       "original": {
         "owner": "patrickjaja",
-        "repo": "claude-desktop-bin",
+        "repo": "claude-desktop-extra",
         "type": "github"
       }
     },
@@ -655,25 +656,6 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default",
-        "type": "github"
-      }
-    },
-    "upstream": {
-      "inputs": {
-        "flake-utils": "flake-utils",
-        "nixpkgs": "nixpkgs"
-      },
-      "locked": {
-        "lastModified": 1797017554,
-        "narHash": "sha256-1fyz+8MHUE7OffjuTW2CIc0GFCW588/XwCz0pWL0T6s=",
-        "owner": "patrickjaja",
-        "repo": "claude-desktop-extra",
-        "rev": "8c471e67a27af4ef5425a3312d37a8479e3d1635",
-        "type": "github"
-      },
-      "original": {
-        "owner": "patrickjaja",
-        "repo": "claude-desktop-extra",
         "type": "github"
       }
     },
