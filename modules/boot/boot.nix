@@ -58,7 +58,6 @@ in {
   };
   deployments.nixosModules = {
     boot = [
-      "panza"
       "lanzaboote-unstable"
       "lanzaboote-stable"
     ];
@@ -69,6 +68,7 @@ in {
     lanzaboote-stable = [
       "claudius"
       "mushu"
+      "panza"
     ];
   };
 }
