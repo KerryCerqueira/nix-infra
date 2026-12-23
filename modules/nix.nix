@@ -18,6 +18,5 @@
     "napoleon"
     "panza"
     "potato"
-    "sebastiao"
   ];
 }

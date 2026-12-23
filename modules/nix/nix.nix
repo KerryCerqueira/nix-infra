@@ -26,6 +26,5 @@
     "mushu-core"
     "napoleon"
     "panza"
-    "sebastiao"
   ];
 }

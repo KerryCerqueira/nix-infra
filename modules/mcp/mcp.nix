@@ -7,7 +7,6 @@
     nixosModules =
       lib.genAttrs [
         "claudius"
-        "sebastiao"
       ]
       (
         _: {imports = [config.flake.nixosModules.mcp];}
@@ -27,11 +26,9 @@
   deployments = {
     homeModules.mcp = [
       "kerry-claudius"
-      "kerry-sebastiao"
     ];
     nixosModules.mcp = [
       "claudius"
-      "sebastiao"
     ];
   };
 }

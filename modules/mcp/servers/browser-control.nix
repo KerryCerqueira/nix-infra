@@ -7,7 +7,6 @@
     nixosModules =
       lib.genAttrs [
         "claudius"
-        "sebastiao"
       ] (host: {config, ...}: {
         sops.secrets."mcp/browser-control" = {
           sopsFile = ./secrets + "/${host}/browser-control.key";

@@ -67,12 +67,10 @@
     nixosModules.nix-ld = [
       "claudius"
       "panza"
-      "sebastiao"
     ];
     homeModules.claude-desktop = [
       "erika-panza"
       "kerry-claudius"
-      "kerry-sebastiao"
     ];
   };
 }

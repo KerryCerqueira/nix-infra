@@ -20,7 +20,6 @@ in {
   deployments.nixosModules = {
     home-manager-unstable = [
       "napoleon"
-      "sebastiao"
     ];
     home-manager-stable = [
       "claudius"

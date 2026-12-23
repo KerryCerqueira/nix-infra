@@ -63,7 +63,6 @@ in {
     ];
     lanzaboote-unstable = [
       "napoleon"
-      "sebastiao"
     ];
     lanzaboote-stable = [
       "claudius"

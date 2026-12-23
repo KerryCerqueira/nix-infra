@@ -6,7 +6,6 @@
   deployments.nixosModules = {
     filesystem-unstable = [
       "napoleon"
-      "sebastiao"
     ];
     filesystem-stable = [
       "claudius"

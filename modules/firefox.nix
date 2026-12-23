@@ -12,7 +12,6 @@
     nixosModules.firefox = [
       "claudius"
       "panza"
-      "sebastiao"
     ];
     homeModules.firefox = [
       "kerry"

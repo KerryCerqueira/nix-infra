@@ -16,7 +16,6 @@ in {
   deployments.nixosModules = {
     sops-unstable = [
       "napoleon"
-      "sebastiao"
     ];
     sops-stable = [
       "claudius"

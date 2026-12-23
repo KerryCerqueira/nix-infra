@@ -27,6 +27,5 @@
     "mushu"
     "napoleon"
     "panza"
-    "sebastiao"
   ];
 }

@@ -4,7 +4,6 @@
       lib.genAttrs [
         "claudius"
         "mushu"
-        "sebastiao"
         "napoleon"
       ] (host: {
         hostNames = [host];
@@ -35,7 +34,6 @@
   deployments = {
     nixosModules.ssh = [
       "claudius"
-      "sebastiao"
       "panza"
       "napoleon"
     ];

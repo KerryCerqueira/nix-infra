@@ -2,7 +2,6 @@
   flake.nixosModules =
     lib.genAttrs [
       "claudius"
-      "sebastiao"
     ] (host: {config, ...}: {
       sops.secrets.hfToken = {
         sopsFile = ./secrets/${host}/token;

@@ -4,7 +4,6 @@
       "claudius"
       "mushu"
       "panza"
-      "sebastiao"
     ] (host: {
       sops.secrets."ssh/kerry_ed25519" = {
         sopsFile = ./secrets + "/${host}/kerry_ed25519";
@@ -18,7 +17,6 @@
       "kerry-claudius"
       "kerry-mushu"
       "kerry-panza"
-      "kerry-sebastiao"
     ] (_: {
       config,
       osConfig,

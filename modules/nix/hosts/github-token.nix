@@ -3,7 +3,6 @@
     lib.genAttrs [
       "claudius"
       "panza"
-      "sebastiao"
       "napoleon"
     ] (host: {config, ...}: {
       sops = {

@@ -18,7 +18,6 @@
       claudius.home-manager.users.kerry = config.flake.homeModules.kerry-claudius;
       mushu.home-manager.users.kerry = config.flake.homeModules.kerry-mushu;
       panza.home-manager.users.kerry = config.flake.homeModules.kerry-panza;
-      sebastiao.home-manager.users.kerry = config.flake.homeModules.kerry-sebastiao;
     };
     homeModules.kerry = {pkgs, ...}: {
       programs = {
@@ -48,13 +47,11 @@
       "kerry-claudius"
       "kerry-mushu"
       "kerry-panza"
-      "kerry-sebastiao"
     ];
     nixosModules.kerry = [
       "kerry-claudius"
       "mushu"
       "panza"
-      "sebastiao"
     ];
   };
 }

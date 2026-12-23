@@ -1,7 +1,6 @@
 {lib, ...}: {
   flake = let
     targets = [
-      "kerry-sebastiao"
       "kerry-claudius"
     ];
   in {

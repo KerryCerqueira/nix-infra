@@ -26,7 +26,6 @@ top @ {...}: {
       "claudius"
       "napoleon"
       "panza"
-      "sebastiao"
     ];
     homeModules.terminal = [
       "erika"

@@ -3,7 +3,6 @@
     lib.genAttrs [
       "claudius"
       "panza"
-      "sebastiao"
     ] (host: {config, ...}: {
       sops.secrets.ageKey = {
         sopsFile = ./secrets/${host}/keys.txt;

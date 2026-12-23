@@ -46,7 +46,6 @@
       "mushu"
       "napoleon"
       "panza"
-      "sebastiao"
     ];
     homeModules.kitty = [
       "erika"

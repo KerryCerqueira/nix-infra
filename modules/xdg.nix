@@ -16,11 +16,9 @@
   deployments = {
     nixosModules.xdg = [
       "claudius"
-      "sebastiao"
     ];
     homeModules.xdg = [
       "kerry-claudius"
-      "kerry-sebastiao"
     ];
   };
 }

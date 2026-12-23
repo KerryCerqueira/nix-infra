@@ -82,7 +82,6 @@
       "mushu"
       "napoleon"
       "panza"
-      "sebastiao"
     ];
     homeModules.gnome = ["kerry-claudius"];
   };

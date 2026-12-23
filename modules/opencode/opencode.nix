@@ -84,6 +84,5 @@ top @ {...}: {
   };
   deployments.homeModules.opencode = [
     "kerry-claudius"
-    "kerry-sebastiao"
   ];
 }

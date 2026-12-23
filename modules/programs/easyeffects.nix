@@ -41,12 +41,10 @@
     homeModules.easyeffects = [
       "claudius"
       "panza"
-      "sebastiao"
     ];
     nixosModules.easyeffects = [
       "claudius"
       "panza"
-      "sebastiao"
     ];
   };
 }
