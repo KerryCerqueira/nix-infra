@@ -63,14 +63,4 @@
       };
     }
   );
-  deployments = {
-    nixosModules.nix-ld = [
-      "claudius"
-      "panza"
-    ];
-    homeModules.claude-desktop = [
-      "erika-panza"
-      "kerry-claudius"
-    ];
-  };
 }
