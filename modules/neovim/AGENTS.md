@@ -1,100 +1,68 @@
-# Neovim module
+# Neovim
 
-## Overview
+A wrapped neovim, `flake.wrappers.neovim`, built with
+[nix-wrapper-modules](https://github.com/BirdeeHub/nix-wrapper-modules) and
+[lazy.nvim](https://github.com/folke/lazy.nvim). Nix fetches plugins, language
+servers and tools. Lua does all runtime configuration, and lazy.nvim handles
+loading and merging.
 
-This subtree produces a wrapped neovim derivation using
-[nix-wrapper-modules](https://github.com/BirdeeHub/nix-wrapper-modules) with
-[lazy.nvim](https://github.com/folke/lazy.nvim) as the plugin/configuration
-manager. The integration is designed so that nix handles plugin fetching and
-store-path resolution while lazy.nvim handles the runtime plugin lifecycle
-(loading, opts merging, dependency ordering).
+## Layout
 
-## How the nix-lazy bridge works
+- `neovim.nix`: the wrapper, its default aspects, the package and deployments.
+- `options/`: the reusable wrapper module,
+  `flake.lib.wrapperModules.lazy-neovim`, and the language `enable` options.
+- `aspects/`: the Nix side of each concern. Languages are in `aspects/lang/`.
+- `src/`: the neovim config directory.
+  - `lua/options.lua`, `lua/keymaps.lua`: global settings and keymaps.
+  - `lua/lazyspecs/`: the Lua side of each concern, mirroring `aspects/`.
+  - `lua/snippets/`: LuaSnip snippets.
+  - `lsp/<server>.lua`: one `vim.lsp.Config` per server.
+  - `ftplugin/`, `queries/`: filetype settings and treesitter queries.
+- `develop.nix`: the default dev shell and `prefetch-vim-plugin`.
+- `lib.nix`: `mkConvergentType`, described under "Plugins".
 
-`neovim.nix` defines a reusable wrapper module
-(`flake.lib.wrapperModules.lazy-neovim`) that extends the base
-nix-wrapper-modules neovim wrapper with lazy.nvim-specific options. The key
-mechanism:
+## How Nix and Lua connect
 
-1. Plugins declared via `lazy.plugins.<name>` are placed on the packpath by
-   nix-wrapper-modules and their store paths are injected as `lazySpecs` into
-   lazy.nvim's startup via the wrapper's `info` system.
-2. Lua spec files declared via `lazy.specs` are similarly injected. These are
-   paths to lua files (or inline lua strings) that return lazy.nvim spec tables.
-3. At runtime, `configInit` collects all injected specs and calls
-   `require("lazy").setup(specs, ...)`.
+The wrapper generates `init.lua`, which:
 
-This means lazy.nvim's `opts` merging and dependency injection work as normal --
-multiple aspects can contribute `opts` to the same plugin via lazy's `optional`
-pattern, and plugin configuration stays in lua.
+1. runs `lazy.configInitExtra`: `options.lua`, `keymaps.lua`, then
+   `autocommands.lua`;
+2. passes everything in `lazy.plugins` and `lazy.specs` to
+   `require("lazy").setup`;
+3. configures and enables every server in `lspConfig`.
 
-## File layout
+A plugin therefore has two halves that lazy.nvim merges by name: Nix supplies
+its store path, and Lua supplies its spec.
 
-```
-modules/neovim/
-  neovim.nix            -- Flake-level entry: defines flake.wrappers.neovim,
-                           flake.nixosModules.neovim, flake.homeModules.neovim,
-                           lazy-neovim wrapper module (options + bridge logic)
-  aspects/              -- Nix-side aspect modules (each a flake-parts module
-                           setting flake.wrappers.neovim)
-    appearance.nix
-    completion.nix
-    editing.nix
-    ...
-    lang/               -- Language-specific aspects
-      nix.nix
-      python.nix
-      ...
-  src/                  -- Lua-side configuration (nix-agnostic)
-    lua/
-      options.lua       -- vim.opt, vim.g, LSP enable, diagnostics, filetypes
-      keymaps.lua       -- Global keybindings
-      autocommands.lua  -- Global autocommands
-      lazy-setup.lua    -- Standalone lazy bootstrap (non-nix fallback)
-      lazyspecs/        -- Lazy spec files, mirroring aspects/
-        editing.lua
-        completion.lua
-        ...
-        lang/
-          nix.lua
-          python.lua
-          ...
-      snippets/         -- LuaSnip snippet definitions
-    lsp/                -- vim.lsp.config files (one per server)
-    ftplugin/           -- Filetype-specific settings
-    queries/            -- Custom treesitter queries
-```
+Keep `src/` free of Nix. Store paths and wrapper details belong in the `.nix`
+files.
 
-## Aspect co-location pattern
+## Aspects
 
-Each neovim concern has a **nix aspect** and a corresponding **lua spec file**.
-The nix aspect handles:
-
-- Declaring plugin packages (`lazy.plugins.<name>`)
-- Supplying runtime dependencies (`extraPackages`)
-- Registering treesitter grammars (`treesitter.grammars`)
-- Pointing to its lua spec file (`lazy.specs`)
-
-The lua spec file handles all runtime configuration:
-
-- Lazy.nvim spec fields (`opts`, `keys`, `event`, `dependencies`, etc.)
-- Plugin setup logic
-
-Example -- the `editing` aspect:
+Each concern has a Nix file and usually a Lua spec file of the same name.
 
 ```nix
 # aspects/editing.nix
 {...}: {
-  flake.wrappers.neovim = { pkgs, config, ... }: {
-    lazy = {
-      plugins.mini-surround = {
-        name = "mini.surround";
-        pkg = pkgs.vimPlugins.mini-surround;
+  flake.wrappers.neovim = {
+    pkgs,
+    lib,
+    config,
+    ...
+  }: {
+    options.aspects.editing.enable =
+      lib.mkEnableOption
+      "Text editing features";
+    config = lib.mkIf config.aspects.editing.enable {
+      lazy = {
+        plugins.mini-surround = {
+          name = "mini.surround";
+          pkg = pkgs.vimPlugins.mini-surround;
+        };
+        specs = [
+          (config.lazy.configSrc + "/lua/lazyspecs/editing.lua")
+        ];
       };
-      # ... more plugins
-      specs = [
-        (config.lazy.configSrc + "/lua/lazyspecs/editing.lua")
-      ];
     };
   };
 }
@@ -104,116 +72,96 @@ Example -- the `editing` aspect:
 -- src/lua/lazyspecs/editing.lua
 ---@type LazySpec
 return {
-  {
-    "echasnovski/mini.surround",
-    event = "BufEnter",
-    opts = { ... },
-  },
-  -- ...
+	{
+		"echasnovski/mini.surround",
+		event = "BufEnter",
+		opts = {},
+	},
 }
 ```
 
-The nix side declares the `pkg` (store path); the lua side specifies the same
-plugin by its canonical name and provides all runtime configuration. Lazy merges
-them by name.
+An aspect may set:
 
-## Runtime dependencies
+- `lazy.plugins.<name>`: plugin packages.
+- `lazy.specs`: paths to Lua spec files.
+- `lspConfig.<server>.pkg`: a language server to install and enable.
+- `runtimePkgs`: other executables, such as formatters, linters and CLI tools.
+- `treesitter.grammars`: parsers, taken from
+  `pkgs.vimPlugins.nvim-treesitter.builtGrammars` because those include their
+  queries.
+- `hosts.python3.withPackages`: Python packages for remote plugins.
+- `settings.nvim_lua_env`: Lua packages.
 
-Nix-side aspects provision three kinds of runtime dependencies for neovim:
+`neovim.nix` enables the general aspects and the `sh`, `mdlangs` and
+`markdown` languages. Leave other languages off there and enable them where
+they are needed, usually in a project's dev shell:
 
-- **Path dependencies** (`extraPackages`): Executables placed on neovim's
-  `PATH` at runtime -- LSP servers, formatters, linters, CLI tools. These are
-  ordinary nix packages.
-
-  ```nix
-  extraPackages = with pkgs; [ alejandra nil ];
-  ```
-
-- **Wrapped Python dependencies** (`hosts.python3.withPackages`): Python
-  packages bundled into the wrapped python3 host used by python-based neovim
-  plugins (e.g. molten-nvim). The python3 host itself is enabled in
-  `neovim.nix` via `hosts.python3.nvim-host.enable = true`; individual
-  aspects extend it by appending to `withPackages`.
-
-  ```nix
-  hosts.python3.withPackages = pyPkgs: with pyPkgs; [
-    jupyter-client
-    nbformat
-    pillow
-  ];
-  ```
-
-- **Treesitter grammars** (`treesitter.grammars`): Parser grammars appended to
-  a custom list option defined in `neovim.nix`. Grammars are sourced from
-  `pkgs.vimPlugins.nvim-treesitter.builtGrammars` and bundled with
-  nvim-treesitter at build time.
-  ```nix
-  treesitter = {
-    enable = true;
-    grammars = with pkgs.vimPlugins.nvim-treesitter.builtGrammars; [
-      python
-      nix
-    ];
-  };
-  ```
-
-- **Lua packages** (`settings.nvim_lua_env`): Lua packages appended to the lua
-runtime.
-
-```{nix}
-settings.nvim_lua_env = lp: [ lp.jsregexp ];
+```nix
+config.packages.neovim.wrap {aspects.lang.python.enable = true;}
 ```
 
-All four are list-like and merge across aspects -- multiple aspects can
-independently contribute packages, python deps, and grammars without conflict.
+## Plugins
 
-## Language aspects
+To add a plugin:
 
-Language aspects (`aspects/lang/*.nix`) follow a focused pattern:
+1. Choose the aspect it belongs to. For a new concern, create the Nix and Lua
+   files, and enable the aspect in `neovim.nix` if it should be on by default.
+2. Add it to `lazy.plugins`. If nixpkgs lacks it, build it in the same file
+   from the output of `nix run .#prefetch-vim-plugin -- <github-url> [rev]`.
+3. Configure it in the Lua spec file.
+4. Add any executables it calls to `runtimePkgs`.
 
-- `extraPackages` for LSP servers, formatters, linters
-- `treesitter.grammars` for parser grammars
-- `lazy.specs` pointing to a lua spec file (if the language needs plugin config
-  beyond LSP/treesitter)
+`name` must match the name lazy.nvim uses: the repository name, or the spec's
+own `name` field if it sets one. Otherwise the two halves do not merge.
 
-LSP server configurations live in `src/lsp/<server>.lua` as
-`vim.lsp.Config` tables. They are enabled globally in `src/lua/options.lua`
-via `vim.lsp.enable(...)`.
+Several aspects may declare the same plugin. Identical declarations merge, and
+conflicting ones fail evaluation. Declare every plugin an aspect needs instead
+of relying on another aspect being enabled.
 
-Formatter-to-filetype mappings are contributed via lazy's `optional` pattern on
-`conform.nvim` from each language's lua spec.
+To extend a plugin that another concern owns, add a spec for it with
+`optional = true`. For list options, also set `opts_extend`, or the list is
+replaced instead of extended. Which-key groups and conform.nvim formatters are
+added this way.
 
-## Adding a new plugin
+## Languages
 
-1. Identify the appropriate aspect (or create a new `.nix` file under
-   `aspects/` if it represents a new concern).
-2. In the nix aspect, add the plugin to `lazy.plugins` with its `pkg` and
-   `name`, and add or update the `lazy.specs` entry pointing to the
-   corresponding lua file.
-3. In the corresponding lua file under `src/lua/lazyspecs/`, add the lazy spec
-   with runtime config (`opts`, `keys`, `event`, etc.).
-4. If the plugin needs runtime binaries, add them to `extraPackages`.
+To add a language:
 
-## Adding language support
+1. Declare `aspects.lang.<language>.enable` in `options/lang/core.nix`.
+2. Create `aspects/lang/<language>.nix`, with its config under `lib.mkIf`.
+3. Set `lspConfig.<server>.pkg`.
+4. Create `src/lsp/<server>.lua` with the same server name. Do not call
+   `vim.lsp.enable`; the wrapper does.
+5. Add grammars to `treesitter.grammars`, and formatters and linters to
+   `runtimePkgs`.
+6. If it needs plugin configuration, create
+   `src/lua/lazyspecs/lang/<language>.lua` and add it to `lazy.specs`. Map
+   formatters there with an `optional` conform.nvim spec.
+7. Put indentation and other buffer settings in
+   `src/ftplugin/<filetype>.lua`.
 
-1. Create `aspects/lang/<language>.nix`.
-2. Add `extraPackages` for the LSP server and any formatters/linters.
-3. Add treesitter grammars to `treesitter.grammars`.
-4. Create `src/lsp/<server>.lua` with a `vim.lsp.Config` return table.
-5. Add the server name to `vim.lsp.enable(...)` in `src/lua/options.lua`.
-6. If formatters are needed, create `src/lua/lazyspecs/lang/<language>.lua`
-   contributing to `conform.nvim` via the optional pattern.
-7. Optionally add `src/ftplugin/<filetype>.lua` for filetype-specific settings.
+Use `lspConfig.<server>.config` only for settings that must come from Nix,
+such as store paths. Everything else goes in `src/lsp/<server>.lua`.
 
-## Standalone lua config
+## Style
 
-The `src/` directory is intended to work as a standalone neovim config (with
-`lazy-setup.lua` bootstrapping lazy.nvim from git instead of nix). When editing
-lua files, keep them nix-agnostic -- no references to store paths or nix
-builtins. All nix-specific wiring happens in the `.nix` files.
+- Indent Lua with tabs.
+- Annotate spec files with `---@type LazySpec` and server files with
+  `---@type vim.lsp.Config`.
+- Give every keymap a `desc`. Which-key displays it.
+- Leader is space and local leader is comma. Fish mirrors the leader bindings,
+  so check `modules/terminal/fish/src` when changing them.
 
-## Code style
+## Testing
 
-- Nix files: format with `alejandra`.
-- Lua files: indent with tabs; annotate spec return types with `---@type LazySpec`.
-- LSP config files: annotate with `---@type vim.lsp.Config`.
+```sh
+nix build .#neovim
+nix run .#neovim -- <file>
+nix develop   # neovim with the Lua and Nix aspects enabled
+```
+
+`src/` is copied into the store, so Lua changes need a rebuild.
+
+Neovim is built from its own pin, `nixpkgs-neovim`. `options.lua` uses the
+private `vim._core.ui2` module, so check messages and the command line after
+updating that pin.
