@@ -17,53 +17,58 @@ fleet: &fleet
   - *potato
   - *sebastiao
 creation_rules:
-  - path_regex: (^|/)(napoleon/secrets|secrets/napoleon)(/.+|\.[^/]+)$
+  # napoleon's host and per-concern secrets
+  - path_regex: ^modules/(.+/)?(napoleon/secrets|secrets/napoleon)(/.+|\.[^/]+)$
     key_groups:
       - age:
-        - *napoleon
-        - *kerry_master
-  - path_regex: (^|/)(mushu/secrets|secrets/mushu)(/.+|\.[^/]+)$
+          - *napoleon
+          - *kerry_master
+  # mushu's host and per-concern secrets
+  - path_regex: ^modules/(.+/)?(mushu/secrets|secrets/mushu)(/.+|\.[^/]+)$
     key_groups:
       - age:
-        - *mushu
-        - *kerry_master
-  - path_regex: (^|/)(panza/secrets|secrets/panza)(/.+|\.[^/]+)$
+          - *mushu
+          - *kerry_master
+  # panza's host and per-concern secrets
+  - path_regex: ^modules/(.+/)?(panza/secrets|secrets/panza)(/.+|\.[^/]+)$
     key_groups:
       - age:
-        - *panza
-        - *kerry_master
-  - path_regex: (^|/)(potato/secrets|secrets/potato)(/.+|\.[^/]+)$
+          - *panza
+          - *kerry_master
+  # potato's host and per-concern secrets
+  - path_regex: ^modules/(.+/)?(potato/secrets|secrets/potato)(/.+|\.[^/]+)$
     key_groups:
       - age:
-        - *potato
-        - *kerry_master
-  - path_regex: (^|/)(claudius/secrets|secrets/claudius)(/.+|\.[^/]+)$
+          - *potato
+          - *kerry_master
+  # claudius' host and per-concern secrets
+  - path_regex: ^modules/(.+/)?(claudius/secrets|secrets/claudius)(/.+|\.[^/]+)$
     key_groups:
       - age:
-        - *kerry_master
-        - *claudius
-  - path_regex: (^|/)(sebastiao/secrets|secrets/sebastiao)(/.+|\.[^/]+)$
+          - *kerry_master
+          - *claudius
+  # MCP concern secrets
+  - path_regex: ^modules/(.+/)?mcp/servers/secrets/.+$
     key_groups:
       - age:
-        - *kerry_master
-        - *sebastiao
-  - path_regex: ^modules/mcp/servers/secrets/.+$
-    key_groups:
-      - age:
-        - *kerry_master
-        - *claudius
-        - *napoleon
-        - *panza
-        - *potato
-        - *sebastiao
+          - *kerry_master
+          - *claudius
+          - *napoleon
+          - *panza
+          - *potato
+          - *sebastiao
+  # User password hashes
   - path_regex: ^modules/users/([^/]+)/secrets/hashed-password$
     key_groups:
       - age: *fleet
-  - path_regex: ^modules/networkmanager/networks/secrets/.+$
+  # Network Manager concern secrets
+  - path_regex: ^modules/(.+/)?networkmanager/networks/secrets/.+$
     key_groups:
       - age: *fleet
-  - path_regex: ^modules/opencode/providers/secrets/.+$
+  # Inference provider keys for opencode
+  - path_regex: ^modules/(.+/)?opencode/secrets/.+$
     key_groups:
       - age:
-        - *sebastiao
-        - *claudius
+          - *kerry_master
+          - *sebastiao
+          - *claudius
